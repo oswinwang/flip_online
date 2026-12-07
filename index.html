@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>翻面四子棋 — 4×4 雙面棋類對戰</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f4f1ec;
+      --bg-radial-1: rgba(255, 255, 255, 0.72);
+      --bg-radial-2: rgba(212, 198, 178, 0.36);
+      --bg-surface: #fbf9f6;
+      --bg-surface-active: #ffffff;
+      --bg-subtle: #ece6dc;
+      --bg-board: #e5dfd5;
+      --bg-board-border: rgba(255, 255, 255, 0.55);
+      --bg-board-inset: rgba(255, 255, 255, 0.6);
+      --bg-cell: #dcd4c7;
+      --bg-cell-hover: #d3c9b9;
+      --bg-cell-scoring: #efe2ce;
+      --cell-shadow-inset: rgba(45, 40, 34, 0.08);
+      --cell-shadow-lip: rgba(255, 255, 255, 0.5);
+      --border-soft: rgba(45, 40, 34, 0.09);
+      --border-strong: rgba(45, 40, 34, 0.17);
+      --text-primary: #24211e;
+      --text-secondary: #6b645c;
+      --text-muted: #989085;
+      --accent: #b58347;
+      --accent-text: #8a5c24;
+      --accent-soft: rgba(181, 131, 71, 0.14);
+      --accent-pill-bg: #f9efe1;
+      --accent-glow: rgba(181, 131, 71, 0.45);
+      --flower-p1: #c86464;
+      --flower-p1-soft: rgba(200, 100, 100, 0.16);
+      --flower-p2: #5b8278;
+      --flower-p2-soft: rgba(91, 130, 120, 0.18);
+      --status-bg: rgba(255, 255, 255, 0.7);
+      --btn-primary-bg: #24211e;
+      --btn-primary-hover: #383430;
+      --btn-primary-text: #fbf9f6;
+      --modal-backdrop: rgba(28, 25, 21, 0.48);
+      --v-box-bg: #f2ede6;
+      --piece-front-top: #323236;
+      --piece-front-bot: #1a1a1d;
+      --piece-front-rim: transparent;
+      --piece-back-top: #ffffff;
+      --piece-back-bot: #ece7df;
+      --shadow-board: 0 18px 40px -18px rgba(38, 32, 24, 0.18), 0 4px 12px -4px rgba(38, 32, 24, 0.08);
+      --shadow-card: 0 4px 16px -6px rgba(38, 32, 24, 0.08);
+      --radius-board: 22px;
+      --radius-cell: 12px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #151413;
+      --bg-radial-1: rgba(208, 163, 103, 0.07);
+      --bg-radial-2: rgba(58, 52, 46, 0.25);
+      --bg-surface: #1f1d1b;
+      --bg-surface-active: #272421;
+      --bg-subtle: #181614;
+      --bg-board: #23201d;
+      --bg-board-border: rgba(255, 248, 238, 0.08);
+      --bg-board-inset: rgba(255, 248, 238, 0.05);
+      --bg-cell: #2d2925;
+      --bg-cell-hover: #37322d;
+      --bg-cell-scoring: #443726;
+      --cell-shadow-inset: rgba(0, 0, 0, 0.35);
+      --cell-shadow-lip: rgba(255, 248, 238, 0.04);
+      --border-soft: rgba(255, 248, 238, 0.09);
+      --border-strong: rgba(255, 248, 238, 0.18);
+      --text-primary: #f1ece4;
+      --text-secondary: #aba297;
+      --text-muted: #7b7369;
+      --accent: #d2a264;
+      --accent-text: #e8be85;
+      --accent-soft: rgba(210, 162, 100, 0.16);
+      --accent-pill-bg: rgba(210, 162, 100, 0.16);
+      --accent-glow: rgba(210, 162, 100, 0.45);
+      --flower-p1: #e07b7b;
+      --flower-p1-soft: rgba(224, 123, 123, 0.2);
+      --flower-p2: #7db0a3;
+      --flower-p2-soft: rgba(125, 176, 163, 0.2);
+      --status-bg: rgba(39, 36, 33, 0.85);
+      --btn-primary-bg: #d2a264;
+      --btn-primary-hover: #e0b276;
+      --btn-primary-text: #1a1714;
+      --modal-backdrop: rgba(8, 7, 6, 0.72);
+      --v-box-bg: #292622;
+      --piece-front-top: #26262a;
+      --piece-front-bot: #111113;
+      --piece-front-rim: rgba(210, 162, 100, 0.38);
+      --piece-back-top: #faf7f2;
+      --piece-back-bot: #ded7cc;
+      --shadow-board: 0 22px 46px -18px rgba(0, 0, 0, 0.62), 0 4px 14px -4px rgba(0, 0, 0, 0.4);
+      --shadow-card: 0 6px 18px -6px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--bg-radial-1) 0%, transparent 45%),
+        radial-gradient(circle at 82% 88%, var(--bg-radial-2) 0%, transparent 50%);
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: screenFade 0.25s ease;
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shared Buttons */
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.08);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.muted {
+      color: var(--text-muted);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 16px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--bg-surface-active);
+      border-color: var(--accent);
+    }
+
+    /* ==================== HOME SCREEN ==================== */
+    .home-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .home-topbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .home-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 6px;
+    }
+
+    .hero-emblem {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .hero-disc {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-disc.front {
+      background: radial-gradient(circle at 32% 28%, var(--piece-front-top), var(--piece-front-bot));
+      border: 1.5px solid var(--piece-front-rim);
+      box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-disc.front::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbb086;
+    }
+
+    .hero-disc.back {
+      background: radial-gradient(circle at 32% 28%, var(--piece-back-top), var(--piece-back-bot));
+      border: 1px solid rgba(130, 120, 108, 0.35);
+      box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.16);
+    }
+
+    .hero-disc.back::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.6px solid #9f9383;
+    }
+
+    .home-hero h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .home-hero p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .mode-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: inherit;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mode-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-surface-active);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -10px rgba(181, 131, 71, 0.28);
+    }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mode-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .mode-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-name {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .mode-arrow {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-card:hover .mode-arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .home-footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .text-link-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .text-link-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* ==================== SELECT SCREEN ==================== */
+    .select-container {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .select-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .select-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .player-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .slot-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .slot-card.active {
+      border-color: var(--accent);
+      background: var(--bg-surface-active);
+      box-shadow: 0 8px 20px -10px rgba(181, 131, 71, 0.35);
+    }
+
+    .slot-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .slot-card.active .slot-label {
+      color: var(--accent);
+    }
+
+    .slot-role-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .role-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .role-badge-icon svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .slot-role-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .slot-role-short {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .role-pick-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 15px;
+      padding: 13px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .role-pick-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-active);
+      transform: translateY(-1px);
+    }
+
+    .role-pick-card.selected {
+      border-color: var(--accent);
+      background: var(--bg-surface-active);
+      box-shadow: 0 6px 16px -8px rgba(181, 131, 71, 0.32);
+    }
+
+    .role-pick-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .role-pick-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .role-pick-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .select-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .select-actions.two-col {
+      grid-template-columns: 1fr 1.4fr;
+    }
+
+    /* ==================== GAME SCREEN ==================== */
+    .workspace {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .game-column {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .mode-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Scoreboard with Seal Slots */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .player-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .player-card.active {
+      border-color: var(--accent);
+      background: var(--bg-surface-active);
+      box-shadow: 0 8px 22px -10px rgba(181, 131, 71, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .player-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .turn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .player-card.active .turn-dot {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .player-role-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96px;
+    }
+
+    .player-card.active .player-role-pill {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    .player-substatus {
+      font-size: 0.67rem;
+      color: var(--accent-text);
+      font-weight: 600;
+      min-height: 15px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Seal Slots */
+    .seals-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seal-slot {
+      flex: 1;
+      height: 30px;
+      border-radius: 9px;
+      border: 1.2px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .seal-slot svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .seal-slot.earned {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-pill-bg);
+      color: var(--accent-text);
+      box-shadow: 0 2px 8px -2px var(--accent-glow);
+    }
+
+    .seal-slot.earned.anubis-active {
+      box-shadow: 0 0 0 2px var(--accent), 0 3px 10px -2px var(--accent-glow);
+    }
+
+    .seal-slot.earned.flower-p1 {
+      border-color: var(--flower-p1);
+      background: var(--flower-p1-soft);
+      color: var(--flower-p1);
+    }
+
+    .seal-slot.earned.flower-p2 {
+      border-color: var(--flower-p2);
+      background: var(--flower-p2-soft);
+      color: var(--flower-p2);
+    }
+
+    .turn-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 36px;
+    }
+
+    .turn-label {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .turn-count {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Status Pill & Setup Banner */
+    .status-bar {
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--status-bg);
+      border: 1px solid var(--border-soft);
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.highlight {
+      color: var(--accent-text);
+      background: var(--accent-pill-bg);
+      border-color: rgba(181, 131, 71, 0.4);
+    }
+
+    .setup-banner {
+      display: none;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-banner.visible {
+      display: flex;
+    }
+
+    .setup-banner-text {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .setup-banner-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Board Container with Coordinates */
+    .board-frame {
+      position: relative;
+      width: 100%;
+      background: var(--bg-board);
+      border-radius: var(--radius-board);
+      padding: 10px 14px 14px 10px;
+      box-shadow: var(--shadow-board), inset 0 1px 0 var(--bg-board-inset);
+      border: 1px solid var(--bg-board-border);
+      user-select: none;
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .board-layout {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      grid-template-rows: 16px 1fr;
+      gap: 4px 6px;
+      align-items: center;
+    }
+
+    .coord-cols {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .coord-rows {
+      grid-column: 1;
+      grid-row: 2;
+      height: 100%;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      align-items: center;
+      justify-items: center;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .board-stage {
+      grid-column: 2;
+      grid-row: 2;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .board-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .line-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .win-stroke {
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 6px rgba(181, 131, 71, 0.55));
+      stroke-dasharray: 800;
+      stroke-dashoffset: 800;
+      animation: drawLine 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Cell */
+    .cell {
+      position: relative;
+      background: var(--bg-cell);
+      border-radius: var(--radius-cell);
+      border: 1px solid rgba(45, 40, 34, 0.06);
+      box-shadow: inset 0 2px 5px var(--cell-shadow-inset), 0 1px 0 var(--cell-shadow-lip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      perspective: 750px;
+      transition: background-color 0.18s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    @media (hover: hover) {
+      .cell.empty:hover {
+        background: var(--bg-cell-hover);
+      }
+      .cell.empty:hover .ghost-piece {
+        opacity: 0.42;
+        transform: scale(0.92);
+      }
+    }
+
+    .cell.empty:active {
+      transform: scale(0.97);
+    }
+
+    .cell.occupied {
+      cursor: default;
+    }
+
+    .cell.setup-selectable {
+      cursor: pointer;
+    }
+
+    /* Flower Token on Cell */
+    .cell.has-flower-1 {
+      box-shadow: inset 0 0 0 2px var(--flower-p1), inset 0 2px 5px var(--cell-shadow-inset);
+    }
+
+    .cell.has-flower-2 {
+      box-shadow: inset 0 0 0 2px var(--flower-p2), inset 0 2px 5px var(--cell-shadow-inset);
+    }
+
+    .flower-mark {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+    }
+
+    .flower-mark.owner-1 {
+      background: var(--flower-p1);
+      color: #fff;
+    }
+
+    .flower-mark.owner-2 {
+      background: var(--flower-p2);
+      color: #fff;
+    }
+
+    .flower-mark svg {
+      width: 12px;
+      height: 12px;
+      fill: currentColor;
+    }
+
+    /* Adjacent flip preview ring */
+    .cell.will-flip {
+      box-shadow:
+        inset 0 0 0 2px rgba(210, 162, 100, 0.7),
+        0 0 0 2px rgba(210, 162, 100, 0.22);
+    }
+
+    .cell.will-flip::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(210, 162, 100, 0.7);
+      pointer-events: none;
+      animation: pulseRing 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+
+    .ghost-piece {
+      width: 74%;
+      height: 74%;
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.84);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .ghost-piece.front {
+      background: radial-gradient(circle at 35% 30%, #3d3d42, #1a1a1d);
+      border: 1.5px solid rgba(199, 169, 123, 0.55);
+    }
+
+    .ghost-piece.back {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #e6e0d6);
+      border: 1.5px solid rgba(120, 110, 98, 0.45);
+    }
+
+    /* 3D Piece (Smooth true 3D flip without filter flattening) */
+    .piece-wrap {
+      width: 78%;
+      height: 78%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .piece-wrap.placing {
+      animation: pieceDrop 0.3s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+    }
+
+    @keyframes pieceDrop {
+      0% { opacity: 0; transform: translateY(-16px) scale(1.18); }
+      70% { opacity: 1; transform: translateY(1px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .piece-wrap.lifting {
+      animation: pieceLift 0.46s cubic-bezier(0.32, 0, 0.2, 1);
+    }
+
+    @keyframes pieceLift {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.13); }
+    }
+
+    .piece-wrap.clearing {
+      animation: pieceClear 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes pieceClear {
+      0% { opacity: 1; transform: scale(1); }
+      35% { opacity: 1; transform: scale(1.12); }
+      100% { opacity: 0; transform: scale(0.25) translateY(-12px); }
+    }
+
+    .piece-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.46s cubic-bezier(0.32, 0.04, 0.2, 1);
+      will-change: transform;
+      border-radius: 50%;
+    }
+
+    .piece-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .piece-face.face-front {
+      background: radial-gradient(circle at 32% 28%, var(--piece-front-top) 0%, var(--piece-front-bot) 78%);
+      border: 1.5px solid var(--piece-front-rim);
+      box-shadow:
+        0 5px 10px -2px rgba(10, 9, 8, 0.42),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.18),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+      transform: rotateY(0deg) translateZ(1px);
+    }
+
+    .piece-face.face-front::before {
+      content: "";
+      width: 56%;
+      height: 56%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(203, 173, 128, 0.46);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .piece-face.face-front::after {
+      content: "";
+      position: absolute;
+      width: 14%;
+      height: 14%;
+      border-radius: 50%;
+      background: #cbb086;
+      opacity: 0.9;
+    }
+
+    .piece-face.face-back {
+      background: radial-gradient(circle at 32% 28%, var(--piece-back-top) 0%, var(--piece-back-bot) 82%);
+      box-shadow:
+        0 5px 10px -2px rgba(18, 15, 11, 0.28),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(138, 126, 110, 0.28);
+      transform: rotateY(180deg) translateZ(1px);
+    }
+
+    .piece-face.face-back::before {
+      content: "";
+      width: 56%;
+      height: 56%;
+      border-radius: 50%;
+      border: 1.5px solid rgba(145, 134, 118, 0.38);
+      box-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+
+    .piece-face.face-back::after {
+      content: "";
+      position: absolute;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      border: 1.8px solid #9f9383;
+      opacity: 0.8;
+    }
+
+    .cell.scoring-cell {
+      background: var(--bg-cell-scoring);
+      box-shadow: 0 0 0 2px var(--accent), inset 0 0 12px rgba(181, 131, 71, 0.24);
+    }
+
+    /* Side Selector Panel */
+    .selector-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .selector-panel.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .selector-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .selector-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .selector-hint {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .side-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 13px;
+    }
+
+    .side-btn {
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 8px 13px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .side-btn.active {
+      background: var(--bg-surface-active);
+      color: var(--text-primary);
+      box-shadow: 0 3px 10px -3px rgba(0, 0, 0, 0.18);
+    }
+
+    .mini-disc {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-disc.front {
+      background: radial-gradient(circle at 32% 28%, #3a3a3f, #141416);
+      border: 1px solid var(--piece-front-rim);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+    }
+
+    .mini-disc.front::after {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #cbb086;
+    }
+
+    .mini-disc.back {
+      background: radial-gradient(circle at 32% 28%, #ffffff, #e2dbd0);
+      border: 1px solid rgba(130, 120, 108, 0.42);
+      box-shadow: 0 2px 4px rgba(36, 30, 22, 0.14);
+    }
+
+    .mini-disc.back::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1.3px solid #9f9383;
+    }
+
+    /* Move History Panel */
+    .history-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .history-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: inherit;
+      color: var(--text-primary);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .history-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .history-count-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-chevron {
+      width: 17px;
+      height: 17px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.24s ease;
+    }
+
+    .history-panel.open .history-chevron {
+      transform: rotate(180deg);
+    }
+
+    .history-body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .history-panel.open .history-body {
+      max-height: 250px;
+      opacity: 1;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 248px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .history-empty {
+      padding: 22px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .history-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-item-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .step-num {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 21px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-player {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .step-coord {
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+    }
+
+    .step-note {
+      font-size: 0.7rem;
+      color: var(--accent-text);
+      padding-left: 27px;
+      line-height: 1.35;
+    }
+
+    .step-flip {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Desktop Side-by-Side Layout */
+    @media (min-width: 840px) {
+      .workspace {
+        max-width: 810px;
+        display: grid;
+        grid-template-columns: minmax(0, 470px) 300px;
+        align-items: start;
+        gap: 20px;
+      }
+
+      .history-panel {
+        margin-top: 48px;
+        height: 580px;
+      }
+
+      .history-header {
+        cursor: default;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .history-chevron {
+        display: none;
+      }
+
+      .history-body,
+      .history-panel.open .history-body {
+        max-height: none;
+        opacity: 1;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-top: none;
+      }
+
+      .history-list {
+        max-height: none;
+        flex: 1;
+      }
+    }
+
+    @media (max-width: 440px) {
+      body {
+        padding: max(12px, env(safe-area-inset-top)) 10px max(20px, env(safe-area-inset-bottom));
+      }
+      .brand h1 { font-size: 1.05rem; }
+      .icon-btn { width: 32px; height: 32px; }
+      .board-frame { padding: 8px 10px 10px 7px; border-radius: 18px; }
+      .board-grid { gap: 7px; }
+      .selector-panel { flex-direction: column; align-items: stretch; gap: 9px; }
+      .selector-hint { display: none; }
+      .player-slots { grid-template-columns: 1fr; }
+      .roles-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.38);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 4px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-family: inherit;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-surface-active);
+    }
+
+    .choice-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .choice-btn-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .choice-btn-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .rules-section-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin: 12px 0 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.81rem;
+      line-height: 1.52;
+      color: var(--text-secondary);
+    }
+
+    .rules-list strong { color: var(--text-primary); }
+
+    .rule-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.69rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Victory Modal */
+    .victory-body {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .victory-emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .victory-emblem svg {
+      width: 28px;
+      height: 28px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .victory-heading {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .victory-sub {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .victory-scores {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 4px 0 8px;
+    }
+
+    .v-score-box {
+      background: var(--v-box-bg);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .v-score-box.winner {
+      background: var(--accent-pill-bg);
+      border: 1px solid rgba(181, 131, 71, 0.38);
+    }
+
+    .v-score-label { font-size: 0.74rem; color: var(--text-secondary); }
+    .v-score-val { font-size: 1.15rem; font-weight: 700; }
+
+    .victory-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== SCREEN 1: HOME ==================== -->
+  <section id="screen-home" class="screen active" aria-label="主頁面">
+    <div class="home-container">
+      <div class="home-topbar">
+        <button id="home-btn-theme" class="icon-btn" type="button" title="切換深色／淺色模式" aria-label="切換深色或淺色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+        <button id="home-btn-sound" class="icon-btn" type="button" title="切換音效" aria-label="切換音效">
+          <svg class="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+        </button>
+      </div>
+
+      <div class="home-hero">
+        <div class="hero-emblem" aria-hidden="true">
+          <span class="hero-disc front"></span>
+          <span class="hero-disc back"></span>
+        </div>
+        <h1>翻面四子棋</h1>
+        <p>4×4 雙面策略對決 · 集滿 3 枚印記獲勝</p>
+      </div>
+
+      <div class="mode-grid">
+        <button id="btn-mode-basic" class="mode-card" type="button">
+          <div class="mode-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          </div>
+          <div class="mode-info">
+            <span class="mode-name">完全基本</span>
+            <span class="mode-desc">雙方皆使用基礎角色，體驗最純粹的翻面連線對戰</span>
+          </div>
+          <svg class="mode-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <button id="btn-mode-free" class="mode-card" type="button">
+          <div class="mode-icon">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div class="mode-info">
+            <span class="mode-name">自由選擇</span>
+            <span class="mode-desc">雙方自由挑選基礎或 4 位進階角色，支援基礎對進階與同角色對決</span>
+          </div>
+          <svg class="mode-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <button id="btn-mode-random" class="mode-card" type="button">
+          <div class="mode-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"></circle><circle cx="12" cy="12" r="1.3" fill="currentColor"></circle><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"></circle><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"></circle></svg>
+          </div>
+          <div class="mode-info">
+            <span class="mode-name">隨機對局</span>
+            <span class="mode-desc">由系統為雙方隨機抽取角色，每局展開不同流派的博弈</span>
+          </div>
+          <svg class="mode-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="home-footer-links">
+        <button id="home-btn-rules" class="text-link-btn" type="button">查看角色能力與完整規則</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: ROLE SELECT / RANDOM ==================== -->
+  <section id="screen-select" class="screen" aria-label="角色選擇">
+    <div class="select-container">
+      <div class="select-header">
+        <button id="btn-select-back" class="back-btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>回主頁</span>
+        </button>
+        <h2 id="select-heading" class="select-title">自由選擇角色</h2>
+        <button id="select-btn-rules" class="icon-btn" type="button" title="規則說明" aria-label="規則說明">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </button>
+      </div>
+
+      <div class="player-slots">
+        <button id="slot-p1" class="slot-card active" type="button">
+          <div class="slot-label">
+            <span>玩家一</span>
+            <span id="slot-p1-tag">選擇中</span>
+          </div>
+          <div class="slot-role-row">
+            <div id="slot-p1-icon" class="role-badge-icon"></div>
+            <div>
+              <div id="slot-p1-name" class="slot-role-name">基礎角色</div>
+            </div>
+          </div>
+          <p id="slot-p1-desc" class="slot-role-short">同面 4 子連成直線獲 1 枚一般印記</p>
+        </button>
+
+        <button id="slot-p2" class="slot-card" type="button">
+          <div class="slot-label">
+            <span>玩家二</span>
+            <span id="slot-p2-tag">點擊切換</span>
+          </div>
+          <div class="slot-role-row">
+            <div id="slot-p2-icon" class="role-badge-icon"></div>
+            <div>
+              <div id="slot-p2-name" class="slot-role-name">基礎角色</div>
+            </div>
+          </div>
+          <p id="slot-p2-desc" class="slot-role-short">同面 4 子連成直線獲 1 枚一般印記</p>
+        </button>
+      </div>
+
+      <div id="roles-grid" class="roles-grid"></div>
+
+      <div id="select-actions" class="select-actions">
+        <button id="btn-reroll" class="secondary-btn" type="button" style="display:none;">重新抽取</button>
+        <button id="btn-start-match" class="primary-btn" type="button">開始對局</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: GAME ==================== -->
+  <section id="screen-game" class="screen" aria-label="對局畫面">
+    <main class="workspace">
+      <div class="game-column">
+        <header class="header">
+          <div class="brand">
+            <div class="brand-row">
+              <h1>翻面四子棋</h1>
+              <span id="game-mode-badge" class="mode-badge">完全基本</span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button id="btn-home" class="icon-btn" type="button" title="回主頁面" aria-label="回主頁面">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </button>
+            <button id="btn-theme" class="icon-btn" type="button" title="切換深色／淺色模式" aria-label="切換深色或淺色模式">
+              <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <button id="btn-sound" class="icon-btn" type="button" title="切換音效" aria-label="切換音效">
+              <svg class="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            </button>
+            <button id="btn-undo" class="icon-btn" type="button" title="悔棋" aria-label="悔棋" disabled>
+              <svg viewBox="0 0 24 24"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+            </button>
+            <button id="btn-rules" class="icon-btn" type="button" title="遊戲規則" aria-label="遊戲規則">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </button>
+            <button id="btn-restart" class="icon-btn" type="button" title="重新開始本局" aria-label="重新開始本局">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Scoreboard with Seal Slots -->
+        <section class="scoreboard" aria-label="印記計分板">
+          <div id="card-p1" class="player-card active">
+            <div>
+              <div class="player-top">
+                <span class="player-name"><span class="turn-dot"></span>玩家一</span>
+                <span id="role-pill-p1" class="player-role-pill">基礎角色</span>
+              </div>
+              <div id="substatus-p1" class="player-substatus"></div>
+            </div>
+            <div id="seals-p1" class="seals-row"></div>
+          </div>
+
+          <div class="turn-center">
+            <span class="turn-label">回合</span>
+            <span id="turn-count" class="turn-count">1</span>
+          </div>
+
+          <div id="card-p2" class="player-card">
+            <div>
+              <div class="player-top">
+                <span class="player-name"><span class="turn-dot"></span>玩家二</span>
+                <span id="role-pill-p2" class="player-role-pill">基礎角色</span>
+              </div>
+              <div id="substatus-p2" class="player-substatus"></div>
+            </div>
+            <div id="seals-p2" class="seals-row"></div>
+          </div>
+        </section>
+
+        <!-- Status Pill -->
+        <div class="status-bar">
+          <div id="status-pill" class="status-pill">輪到 玩家一 落子</div>
+        </div>
+
+        <!-- Setup Banner (BW initial form or Red Riding Hood flower placement) -->
+        <div id="setup-banner" class="setup-banner">
+          <div id="setup-banner-text" class="setup-banner-text"></div>
+          <div id="setup-banner-actions" class="setup-banner-actions"></div>
+        </div>
+
+        <!-- 4x4 Board -->
+        <section class="board-frame" aria-label="4乘4棋盤">
+          <div class="board-layout">
+            <div class="coord-cols" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span>D</span>
+            </div>
+            <div class="coord-rows" aria-hidden="true">
+              <span>1</span><span>2</span><span>3</span><span>4</span>
+            </div>
+            <div class="board-stage">
+              <div id="board-grid" class="board-grid" role="grid"></div>
+              <svg id="line-overlay" class="line-overlay" viewBox="0 0 400 400" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Side Selector -->
+        <section id="selector-panel" class="selector-panel" aria-label="選擇棋面">
+          <div class="selector-meta">
+            <span class="selector-title">選擇本回合棋面</span>
+            <span class="selector-hint">按空白鍵可快速切換</span>
+          </div>
+          <div class="side-toggle" role="radiogroup" aria-label="棋子正反面">
+            <button id="btn-front" class="side-btn active" type="button" role="radio" aria-checked="true">
+              <span class="mini-disc front"></span>
+              <span>正面・墨</span>
+            </button>
+            <button id="btn-back" class="side-btn" type="button" role="radio" aria-checked="false">
+              <span class="mini-disc back"></span>
+              <span>反面・素</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Move History Panel -->
+      <aside id="history-panel" class="history-panel" aria-label="對局步驟紀錄">
+        <button id="btn-toggle-history" class="history-header" type="button" aria-expanded="false" aria-controls="history-body">
+          <span class="history-header-left">
+            <span class="history-title">對局步驟紀錄</span>
+            <span id="history-count-badge" class="history-count-badge">0 步</span>
+          </span>
+          <svg class="history-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div id="history-body" class="history-body">
+          <ul id="history-list" class="history-list">
+            <li class="history-empty">尚未落子，開始對局後將記錄每一步</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ==================== INTERACTIVE CHOICE MODAL ==================== -->
+  <div id="modal-choice" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="choice-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="choice-title" class="modal-title">請選擇</h2>
+      </div>
+      <p id="choice-desc" class="modal-desc"></p>
+      <div id="choice-list" class="choice-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== RULES MODAL ==================== -->
+  <div id="modal-rules" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="rules-title" class="modal-title">規則與角色能力說明</h2>
+        <button id="btn-close-rules" class="close-btn" type="button" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="rules-section-title">基礎規則</div>
+      <ul class="rules-list">
+        <li><span class="rule-num">1</span><span>每回合自由選擇<strong>正面（墨）</strong>或<strong>反面（素）</strong>落子，落子後會翻轉上、下、左、右相鄰的棋子。</span></li>
+        <li><span class="rule-num">2</span><span>達成得分條件時獲得 <strong>1 枚印記</strong>並收走該組 4 顆棋子；<strong>一回合至多獲得 1 枚印記</strong>（同時達成多組時擇一），先集滿 3 枚印記獲勝。</span></li>
+      </ul>
+
+      <div class="rules-section-title">進階角色</div>
+      <ul class="rules-list">
+        <li><span class="rule-num">死</span><span><strong>小死神</strong>：須各蒐集一次「<strong>布匹</strong>（2×2 方形）」「<strong>鐮刀</strong>（斜線 L／打勾）」「<strong>針線</strong>（4 連直線）」三種印記；重複形狀不觸發。</span></li>
+        <li><span class="rule-num">阿</span><span><strong>阿努比斯</strong>：若以正面（墨）連線得分，最新印記即自動封鎖對手用正面得分；以反面（素）得分則封鎖反面（被封鎖時棋子留場不收走）。</span></li>
+        <li><span class="rule-num">無</span><span><strong>黑白無常</strong>：開局選擇黑無常（翻上下左右邊相鄰）或白無常（翻四個斜角相鄰），每次自己回合結束時可決定是否切換。</span></li>
+        <li><span class="rule-num">花</span><span><strong>小紅帽</strong>：開局在棋盤自選 3 格放置花花印記；對手壓到花花印記不得分，小紅帽任意連成直線即可得分，每次得分自選移除場上 1 枚花花作為得分印記。</span></li>
+      </ul>
+      <button id="btn-confirm-rules" class="primary-btn" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <!-- ==================== VICTORY MODAL ==================== -->
+  <div id="modal-victory" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card">
+      <div class="victory-body">
+        <div class="victory-emblem">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+        </div>
+        <h2 id="victory-title" class="victory-heading">玩家一 獲勝！</h2>
+        <p id="victory-sub" class="victory-sub"></p>
+        <div class="victory-scores">
+          <div id="v-box-p1" class="v-score-box">
+            <span id="v-label-p1" class="v-score-label">玩家一</span>
+            <span id="v-score-p1" class="v-score-val">3 枚印記</span>
+          </div>
+          <div id="v-box-p2" class="v-score-box">
+            <span id="v-label-p2" class="v-score-label">玩家二</span>
+            <span id="v-score-p2" class="v-score-val">1 枚印記</span>
+          </div>
+        </div>
+        <div class="victory-actions">
+          <button id="btn-victory-home" class="secondary-btn" type="button">回主選單</button>
+          <button id="btn-play-again" class="primary-btn" type="button">再來一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const GRID_SIZE = 4;
+      const WIN_SEALS = 3;
+      const COL_LABELS = ["A", "B", "C", "D"];
+
+      // --- Role Definitions & SVG Icons ---
+      const ICONS = {
+        basic: '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+        reaper: '<svg viewBox="0 0 24 24"><path d="M4 20L15 9"></path><path d="M9 4c5.5 0 10 3.5 11 9-3.5-2.5-6.5-3-10-1"></path></svg>',
+        anubis: '<svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 7l-2.5 6h5L5 7z"></path><path d="M19 7l-2.5 6h5L19 7z"></path></svg>',
+        bw: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"></path><circle cx="12" cy="7.5" r="1.1" fill="currentColor"></circle><circle cx="12" cy="16.5" r="1.1" fill="currentColor"></circle></svg>',
+        red: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"></circle><path d="M12 3.5c2 0 3 2.5 1.5 4.5 2.2-.8 4.8.4 4.8 2.5s-2.4 3.2-4.6 2.2c1.6 1.8.8 4.8-1.7 4.8s-3.3-3-1.7-4.8c-2.2 1-4.6-.1-4.6-2.2s2.6-3.3 4.8-2.5C9 6 10 3.5 12 3.5z"></path></svg>',
+        cloth: '<svg viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 0 4H7a2 2 0 0 0 0 4h10a2 2 0 0 1 0 4H6"></path><path d="M6 4v14a2 2 0 0 0 2 2h9"></path></svg>',
+        scythe: '<svg viewBox="0 0 24 24"><path d="M5 20L15 10"></path><path d="M8 4c6 0 10.5 3.5 11 9-3.2-2.2-6-2.8-9.5-1"></path></svg>',
+        needle: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><circle cx="17" cy="7" r="1.5"></circle><path d="M7 10c-2-2 1-5 5-3s6 5 2 8-7 2-5 5"></path></svg>',
+        flowerFill: '<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 2.7 4.3A3 3 0 0 1 19 10a3 3 0 0 1-1.6 4.7A3 3 0 0 1 12 20a3 3 0 0 1-5.4-5.3A3 3 0 0 1 5 10a3 3 0 0 1 4.3-3.7A3 3 0 0 1 12 2zm0 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path></svg>',
+      };
+
+      const ROLES = [
+        {
+          id: "basic",
+          name: "基礎角色",
+          short: "同面 4 子連成直線獲 1 枚一般印記",
+          icon: ICONS.basic,
+        },
+        {
+          id: "reaper",
+          name: "小死神",
+          short: "須集齊布匹(2×2)、鐮刀(斜L)、針線(直線)三種印記",
+          icon: ICONS.reaper,
+        },
+        {
+          id: "anubis",
+          name: "阿努比斯",
+          short: "以哪一面連線得分，最新印記即自動封鎖對手使用該面得分",
+          icon: ICONS.anubis,
+        },
+        {
+          id: "bw",
+          name: "黑白無常",
+          short: "黑無常翻上下左右、白無常翻四斜角，回合結束可切換",
+          icon: ICONS.bw,
+        },
+        {
+          id: "red",
+          name: "小紅帽",
+          short: "開局放 3 枚花花印記阻擋對手，任意連線得分時自選移除 1 枚花花作印記",
+          icon: ICONS.red,
+        },
+      ];
+
+      function getRole(id) {
+        return ROLES.find((r) => r.id === id) || ROLES[0];
+      }
+
+      // --- Pattern Generators ---
+      const LINE_PATTERNS = [
+        [[0,0],[0,1],[0,2],[0,3]],
+        [[1,0],[1,1],[1,2],[1,3]],
+        [[2,0],[2,1],[2,2],[2,3]],
+        [[3,0],[3,1],[3,2],[3,3]],
+        [[0,0],[1,0],[2,0],[3,0]],
+        [[0,1],[1,1],[2,1],[3,1]],
+        [[0,2],[1,2],[2,2],[3,2]],
+        [[0,3],[1,3],[2,3],[3,3]],
+        [[0,0],[1,1],[2,2],[3,3]],
+        [[0,3],[1,2],[2,1],[3,0]],
+      ];
+
+      const SQUARE_PATTERNS = [];
+      for (let r = 0; r < GRID_SIZE - 1; r++) {
+        for (let c = 0; c < GRID_SIZE - 1; c++) {
+          SQUARE_PATTERNS.push([[r,c],[r,c+1],[r+1,c+1],[r+1,c]]);
+        }
+      }
+
+      // Diagonal L (checkmark) patterns: corner + 2 steps along diagonal u + 1 step along perpendicular diagonal v
+      const SCYTHE_PATTERNS = (() => {
+        const diagDirs = [[1,1],[1,-1],[-1,-1],[-1,1]];
+        const seen = new Set();
+        const result = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            for (const u of diagDirs) {
+              for (const v of diagDirs) {
+                if (u[0] * v[0] + u[1] * v[1] !== 0) continue; // must be perpendicular
+                const pts = [
+                  [r + v[0], c + v[1]],
+                  [r, c],
+                  [r + u[0], c + u[1]],
+                  [r + 2 * u[0], c + 2 * u[1]],
+                ];
+                if (pts.every(([pr, pc]) => pr >= 0 && pr < GRID_SIZE && pc >= 0 && pc < GRID_SIZE)) {
+                  const key = pts.map(([pr, pc]) => `${pr},${pc}`).sort().join("|");
+                  if (!seen.has(key)) {
+                    seen.add(key);
+                    result.push(pts);
+                  }
+                }
+              }
+            }
+          }
+        }
+        return result;
+      })();
+
+      // --- App & Game State ---
+      let currentMode = "basic"; // 'basic' | 'free' | 'random'
+      let selectRoles = { 1: "basic", 2: "basic" };
+      let activeSelectSlot = 1;
+      let state = null;
+      let historyStack = [];
+      let isAnimating = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+      let activeTimers = [];
+
+      // --- DOM Refs ---
+      const screenHome = document.getElementById("screen-home");
+      const screenSelect = document.getElementById("screen-select");
+      const screenGame = document.getElementById("screen-game");
+
+      const btnModeBasic = document.getElementById("btn-mode-basic");
+      const btnModeFree = document.getElementById("btn-mode-free");
+      const btnModeRandom = document.getElementById("btn-mode-random");
+      const homeBtnRules = document.getElementById("home-btn-rules");
+
+      const btnSelectBack = document.getElementById("btn-select-back");
+      const selectHeading = document.getElementById("select-heading");
+      const selectBtnRules = document.getElementById("select-btn-rules");
+      const slotP1 = document.getElementById("slot-p1");
+      const slotP2 = document.getElementById("slot-p2");
+      const slotP1Tag = document.getElementById("slot-p1-tag");
+      const slotP2Tag = document.getElementById("slot-p2-tag");
+      const slotP1Icon = document.getElementById("slot-p1-icon");
+      const slotP2Icon = document.getElementById("slot-p2-icon");
+      const slotP1Name = document.getElementById("slot-p1-name");
+      const slotP2Name = document.getElementById("slot-p2-name");
+      const slotP1Desc = document.getElementById("slot-p1-desc");
+      const slotP2Desc = document.getElementById("slot-p2-desc");
+      const rolesGrid = document.getElementById("roles-grid");
+      const selectActions = document.getElementById("select-actions");
+      const btnReroll = document.getElementById("btn-reroll");
+      const btnStartMatch = document.getElementById("btn-start-match");
+
+      const gameModeBadge = document.getElementById("game-mode-badge");
+      const boardGrid = document.getElementById("board-grid");
+      const lineOverlay = document.getElementById("line-overlay");
+      const cardP1 = document.getElementById("card-p1");
+      const cardP2 = document.getElementById("card-p2");
+      const rolePillP1 = document.getElementById("role-pill-p1");
+      const rolePillP2 = document.getElementById("role-pill-p2");
+      const substatusP1 = document.getElementById("substatus-p1");
+      const substatusP2 = document.getElementById("substatus-p2");
+      const sealsP1 = document.getElementById("seals-p1");
+      const sealsP2 = document.getElementById("seals-p2");
+      const turnCountEl = document.getElementById("turn-count");
+      const statusPill = document.getElementById("status-pill");
+      const setupBanner = document.getElementById("setup-banner");
+      const setupBannerText = document.getElementById("setup-banner-text");
+      const setupBannerActions = document.getElementById("setup-banner-actions");
+      const selectorPanel = document.getElementById("selector-panel");
+
+      const btnFront = document.getElementById("btn-front");
+      const btnBack = document.getElementById("btn-back");
+      const btnHome = document.getElementById("btn-home");
+      const btnUndo = document.getElementById("btn-undo");
+      const btnRules = document.getElementById("btn-rules");
+      const btnRestart = document.getElementById("btn-restart");
+
+      const historyPanel = document.getElementById("history-panel");
+      const btnToggleHistory = document.getElementById("btn-toggle-history");
+      const historyCountBadge = document.getElementById("history-count-badge");
+      const historyList = document.getElementById("history-list");
+
+      const modalChoice = document.getElementById("modal-choice");
+      const choiceTitle = document.getElementById("choice-title");
+      const choiceDesc = document.getElementById("choice-desc");
+      const choiceList = document.getElementById("choice-list");
+
+      const modalRules = document.getElementById("modal-rules");
+      const btnCloseRules = document.getElementById("btn-close-rules");
+      const btnConfirmRules = document.getElementById("btn-confirm-rules");
+
+      const modalVictory = document.getElementById("modal-victory");
+      const victoryTitle = document.getElementById("victory-title");
+      const victorySub = document.getElementById("victory-sub");
+      const vBoxP1 = document.getElementById("v-box-p1");
+      const vBoxP2 = document.getElementById("v-box-p2");
+      const vLabelP1 = document.getElementById("v-label-p1");
+      const vLabelP2 = document.getElementById("v-label-p2");
+      const vScoreP1 = document.getElementById("v-score-p1");
+      const vScoreP2 = document.getElementById("v-score-p2");
+      const btnVictoryHome = document.getElementById("btn-victory-home");
+      const btnPlayAgain = document.getElementById("btn-play-again");
+
+      const cellEls = [];
+
+      // --- Utilities ---
+      function schedule(fn, ms) {
+        const id = setTimeout(() => {
+          activeTimers = activeTimers.filter((t) => t !== id);
+          fn();
+        }, ms);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function clearAllTimers() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function coordStr(r, c) {
+        return `${COL_LABELS[c]}${r + 1}`;
+      }
+
+      function sideLabel(side) {
+        return side === "front" ? "正面・墨" : "反面・素";
+      }
+
+      // --- Theme & Audio ---
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        document.querySelectorAll(".icon-moon").forEach((el) => (el.style.display = isDark ? "none" : "block"));
+        document.querySelectorAll(".icon-sun").forEach((el) => (el.style.display = isDark ? "block" : "none"));
+        try { localStorage.setItem("flip_line_4x4_theme", isDark ? "dark" : "light"); } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem("flip_line_4x4_theme"); } catch (_) {}
+        applyTheme(saved === "dark" ? "dark" : "light");
+      }
+
+      function toggleTheme() {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.querySelectorAll("#home-btn-sound, #btn-sound").forEach((b) => b.classList.toggle("muted", !soundEnabled));
+        document.querySelectorAll(".icon-sound-on").forEach((el) => (el.style.display = soundEnabled ? "block" : "none"));
+        document.querySelectorAll(".icon-sound-off").forEach((el) => (el.style.display = soundEnabled ? "none" : "block"));
+        if (soundEnabled) ensureAudio();
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playPlaceSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.075);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      function playFlipSound(count) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const n = Math.min(count, 4);
+        for (let i = 0; i < n; i++) {
+          const t = now + i * 0.045;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(340 + i * 35, t);
+          osc.frequency.exponentialRampToValueAtTime(520 + i * 40, t + 0.06);
+          gain.gain.setValueAtTime(0.085, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+        }
+      }
+
+      function playScoreSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const t = now + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.14, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.45);
+        });
+      }
+
+      function playBlockedSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.16);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      function playWinSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const t = now + idx * 0.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.16, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.58);
+        });
+      }
+
+      // --- Screen Navigation ---
+      function showScreen(name) {
+        [screenHome, screenSelect, screenGame].forEach((s) => s.classList.remove("active"));
+        if (name === "home") screenHome.classList.add("active");
+        if (name === "select") screenSelect.classList.add("active");
+        if (name === "game") screenGame.classList.add("active");
+      }
+
+      function openSelectScreen(mode) {
+        currentMode = mode;
+        if (mode === "free") {
+          selectHeading.textContent = "自由選擇角色";
+          rolesGrid.style.display = "grid";
+          btnReroll.style.display = "none";
+          selectActions.classList.remove("two-col");
+          activeSelectSlot = 1;
+        } else {
+          selectHeading.textContent = "隨機對局抽取";
+          rolesGrid.style.display = "none";
+          btnReroll.style.display = "block";
+          selectActions.classList.add("two-col");
+          rollRandomRoles();
+        }
+        renderSelectUI();
+        showScreen("select");
+      }
+
+      function rollRandomRoles() {
+        const pick = () => ROLES[Math.floor(Math.random() * ROLES.length)].id;
+        selectRoles[1] = pick();
+        selectRoles[2] = pick();
+        renderSelectUI();
+      }
+
+      function renderSelectUI() {
+        const r1 = getRole(selectRoles[1]);
+        const r2 = getRole(selectRoles[2]);
+
+        slotP1Icon.innerHTML = r1.icon;
+        slotP1Name.textContent = r1.name;
+        slotP1Desc.textContent = r1.short;
+
+        slotP2Icon.innerHTML = r2.icon;
+        slotP2Name.textContent = r2.name;
+        slotP2Desc.textContent = r2.short;
+
+        const isFree = currentMode === "free";
+        slotP1.classList.toggle("active", isFree && activeSelectSlot === 1);
+        slotP2.classList.toggle("active", isFree && activeSelectSlot === 2);
+        slotP1Tag.textContent = isFree ? (activeSelectSlot === 1 ? "選擇中" : "點擊切換") : "已抽取";
+        slotP2Tag.textContent = isFree ? (activeSelectSlot === 2 ? "選擇中" : "點擊切換") : "已抽取";
+
+        if (isFree) {
+          rolesGrid.innerHTML = "";
+          ROLES.forEach((role) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "role-pick-card" + (selectRoles[activeSelectSlot] === role.id ? " selected" : "");
+            btn.innerHTML = `
+              <div class="role-pick-head">
+                <div class="role-badge-icon">${role.icon}</div>
+                <span class="role-pick-name">${role.name}</span>
+              </div>
+              <p class="role-pick-desc">${role.short}</p>
+            `;
+            btn.addEventListener("click", () => {
+              selectRoles[activeSelectSlot] = role.id;
+              renderSelectUI();
+            });
+            rolesGrid.appendChild(btn);
+          });
+        }
+      }
+
+      // --- Game State Initialization ---
+      function createGameState(mode, roles) {
+        const setupQueue = [];
+        [1, 2].forEach((p) => {
+          if (roles[p] === "bw") setupQueue.push({ player: p, type: "bw_form" });
+          if (roles[p] === "red") setupQueue.push({ player: p, type: "red_flowers" });
+        });
+
+        return {
+          mode,
+          roles: { 1: roles[1], 2: roles[2] },
+          board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
+          // flowers: array of { r, c, owner: 1|2 }
+          flowers: [],
+          // seals per player: array of { kind: 'basic'|'cloth'|'scythe'|'needle'|'anubis'|'flower', blockSide?: 'front'|'back' }
+          seals: { 1: [], 2: [] },
+          // bwForm per player: 'black' (orthogonal) | 'white' (diagonal)
+          bwForm: { 1: "black", 2: "black" },
+          setupQueue,
+          phase: setupQueue.length > 0 ? "setup" : "playing",
+          currentPlayer: 1,
+          selectedSide: "front",
+          turn: 1,
+          moveLog: [],
+          gameOver: false,
+          winner: null,
+        };
+      }
+
+      function cloneState(s) {
+        return {
+          mode: s.mode,
+          roles: { ...s.roles },
+          board: s.board.map((row) => row.map((cell) => (cell ? { ...cell } : null))),
+          flowers: s.flowers.map((f) => ({ ...f })),
+          seals: {
+            1: s.seals[1].map((x) => ({ ...x })),
+            2: s.seals[2].map((x) => ({ ...x })),
+          },
+          bwForm: { ...s.bwForm },
+          setupQueue: s.setupQueue.map((q) => ({ ...q })),
+          phase: s.phase,
+          currentPlayer: s.currentPlayer,
+          selectedSide: s.selectedSide,
+          turn: s.turn,
+          moveLog: s.moveLog.map((m) => ({ ...m })),
+          gameOver: s.gameOver,
+          winner: s.winner,
+        };
+      }
+
+      function startMatch(mode, roles) {
+        clearAllTimers();
+        isAnimating = false;
+        historyStack = [];
+        state = createGameState(mode, roles);
+        modalChoice.classList.remove("open");
+        modalVictory.classList.remove("open");
+
+        const modeText = mode === "basic" ? "完全基本" : mode === "free" ? "自由選擇" : "隨機對局";
+        gameModeBadge.textContent = modeText;
+
+        showScreen("game");
+        renderFullBoard();
+        renderHistory();
+        renderHUD();
+      }
+
+      // --- Board DOM ---
+      function buildBoardDOM() {
+        boardGrid.innerHTML = "";
+        cellEls.length = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          const rowArr = [];
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell empty";
+            cell.setAttribute("role", "gridcell");
+            cell.setAttribute("aria-label", `棋格 ${coordStr(r, c)}`);
+            cell.addEventListener("click", () => handleCellClick(r, c));
+            cell.addEventListener("mouseenter", () => handleCellHover(r, c, true));
+            cell.addEventListener("mouseleave", () => handleCellHover(r, c, false));
+            boardGrid.appendChild(cell);
+            rowArr.push(cell);
+          }
+          cellEls.push(rowArr);
+        }
+      }
+
+      function createPieceElement(pieceData, withPlaceAnim) {
+        const wrap = document.createElement("div");
+        wrap.className = "piece-wrap" + (withPlaceAnim ? " placing" : "");
+        if (withPlaceAnim) {
+          wrap.addEventListener("animationend", () => wrap.classList.remove("placing"), { once: true });
+        }
+
+        const inner = document.createElement("div");
+        inner.className = "piece-inner";
+        inner.style.transform = `rotateY(${pieceData.rotY}deg)`;
+
+        const front = document.createElement("div");
+        front.className = "piece-face face-front";
+        const back = document.createElement("div");
+        back.className = "piece-face face-back";
+
+        inner.appendChild(front);
+        inner.appendChild(back);
+        wrap.appendChild(inner);
+        return wrap;
+      }
+
+      function getFlowerAt(r, c) {
+        return state.flowers.find((f) => f.r === r && f.c === c) || null;
+      }
+
+      function renderCellFlowers(cellEl, r, c) {
+        cellEl.classList.remove("has-flower-1", "has-flower-2");
+        const oldMark = cellEl.querySelector(".flower-mark");
+        if (oldMark) oldMark.remove();
+
+        const fl = getFlowerAt(r, c);
+        if (fl) {
+          cellEl.classList.add(`has-flower-${fl.owner}`);
+          const mark = document.createElement("div");
+          mark.className = `flower-mark owner-${fl.owner}`;
+          mark.title = `玩家${fl.owner === 1 ? "一" : "二"}的花花印記`;
+          mark.innerHTML = ICONS.flowerFill;
+          cellEl.appendChild(mark);
+        }
+      }
+
+      function renderFullBoard() {
+        lineOverlay.innerHTML = "";
+        const isFlowerSetup = state.phase === "setup" && state.setupQueue[0] && state.setupQueue[0].type === "red_flowers";
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cellEl = cellEls[r][c];
+            cellEl.classList.remove("will-flip", "scoring-cell", "setup-selectable");
+            cellEl.innerHTML = "";
+
+            const piece = state.board[r][c];
+            if (piece) {
+              cellEl.classList.remove("empty");
+              cellEl.classList.add("occupied");
+              cellEl.appendChild(createPieceElement(piece, false));
+            } else {
+              cellEl.classList.remove("occupied");
+              cellEl.classList.add("empty");
+              if (!isFlowerSetup) {
+                const ghost = document.createElement("div");
+                ghost.className = `ghost-piece ${state.selectedSide}`;
+                cellEl.appendChild(ghost);
+              } else {
+                cellEl.classList.add("setup-selectable");
+              }
+            }
+            renderCellFlowers(cellEl, r, c);
+          }
+        }
+      }
+
+      function updateGhostSides() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!state.board[r][c]) {
+              const ghost = cellEls[r][c].querySelector(".ghost-piece");
+              if (ghost) ghost.className = `ghost-piece ${state.selectedSide}`;
+            }
+          }
+        }
+      }
+
+      // --- Render Seals & HUD ---
+      function getActiveAnubisBlock(player) {
+        if (state.roles[player] !== "anubis") return null;
+        const seals = state.seals[player];
+        if (seals.length === 0) return null;
+        return seals[seals.length - 1].blockSide || null;
+      }
+
+      function renderPlayerSeals(player, containerEl) {
+        const roleId = state.roles[player];
+        const earned = state.seals[player];
+        containerEl.innerHTML = "";
+
+        if (roleId === "reaper") {
+          const defs = [
+            { kind: "cloth", label: "布匹", icon: ICONS.cloth },
+            { kind: "scythe", label: "鐮刀", icon: ICONS.scythe },
+            { kind: "needle", label: "針線", icon: ICONS.needle },
+          ];
+          defs.forEach((def) => {
+            const has = earned.some((s) => s.kind === def.kind);
+            const div = document.createElement("div");
+            div.className = "seal-slot" + (has ? " earned" : "");
+            div.innerHTML = `${def.icon}<span>${def.label}</span>`;
+            containerEl.appendChild(div);
+          });
+          return;
+        }
+
+        for (let i = 0; i < WIN_SEALS; i++) {
+          const s = earned[i];
+          const div = document.createElement("div");
+          div.className = "seal-slot";
+          if (s) {
+            div.classList.add("earned");
+            if (roleId === "anubis") {
+              const isLatest = i === earned.length - 1;
+              if (isLatest) div.classList.add("anubis-active");
+              const discCls = s.blockSide === "front" ? "front" : "back";
+              const txt = s.blockSide === "front" ? "封墨" : "封素";
+              div.innerHTML = `<span class="mini-disc ${discCls}" style="width:12px;height:12px;"></span><span>${txt}</span>`;
+            } else if (roleId === "red") {
+              div.classList.add(`flower-p${player}`);
+              div.innerHTML = `${ICONS.red}<span>花</span>`;
+            } else if (roleId === "bw") {
+              div.innerHTML = `${ICONS.bw}`;
+            } else {
+              div.innerHTML = `${ICONS.basic}`;
+            }
+          } else {
+            if (roleId === "red") div.innerHTML = `${ICONS.red}`;
+            else if (roleId === "anubis") div.innerHTML = `${ICONS.anubis}`;
+            else if (roleId === "bw") div.innerHTML = `${ICONS.bw}`;
+            else div.innerHTML = `${ICONS.basic}`;
+          }
+          containerEl.appendChild(div);
+        }
+      }
+
+      function renderSubstatus(player, el) {
+        const roleId = state.roles[player];
+        if (roleId === "bw") {
+          const isBlack = state.bwForm[player] === "black";
+          el.textContent = isBlack ? "黑無常・翻上下左右" : "白無常・翻四個斜角";
+        } else if (roleId === "anubis") {
+          const blk = getActiveAnubisBlock(player);
+          el.textContent = blk ? `封鎖對手：${blk === "front" ? "正面・墨" : "反面・素"}` : "尚未發動封鎖";
+        } else if (roleId === "red") {
+          const onBoard = state.flowers.filter((f) => f.owner === player).length;
+          el.textContent = `場上花花：${onBoard} 枚`;
+        } else if (roleId === "reaper") {
+          el.textContent = `已集 ${state.seals[player].length} / 3 種印記`;
+        } else {
+          el.textContent = `一般印記 ${state.seals[player].length} / 3`;
+        }
+      }
+
+      function renderSetupBanner() {
+        if (state.phase !== "setup" || state.setupQueue.length === 0) {
+          setupBanner.classList.remove("visible");
+          selectorPanel.classList.remove("disabled");
+          return;
+        }
+
+        const task = state.setupQueue[0];
+        const pName = task.player === 1 ? "玩家一" : "玩家二";
+        setupBanner.classList.add("visible");
+        selectorPanel.classList.add("disabled");
+        setupBannerActions.innerHTML = "";
+
+        if (task.type === "bw_form") {
+          setupBannerText.textContent = `【開局設定】請 ${pName}（黑白無常）選擇起始姿態：`;
+          const btnB = document.createElement("button");
+          btnB.type = "button";
+          btnB.className = "secondary-btn";
+          btnB.textContent = "黑無常（翻上下左右）";
+          btnB.addEventListener("click", () => {
+            state.bwForm[task.player] = "black";
+            finishSetupStep();
+          });
+
+          const btnW = document.createElement("button");
+          btnW.type = "button";
+          btnW.className = "secondary-btn";
+          btnW.textContent = "白無常（翻四個斜角）";
+          btnW.addEventListener("click", () => {
+            state.bwForm[task.player] = "white";
+            finishSetupStep();
+          });
+
+          setupBannerActions.appendChild(btnB);
+          setupBannerActions.appendChild(btnW);
+        } else if (task.type === "red_flowers") {
+          const placed = state.flowers.filter((f) => f.owner === task.player).length;
+          const remain = 3 - placed;
+          setupBannerText.textContent = `【開局設定】請 ${pName}（小紅帽）在棋盤上點擊放置 3 枚花花印記（還需 ${remain} 枚，點擊已放格可取消）`;
+
+          const btnConfirm = document.createElement("button");
+          btnConfirm.type = "button";
+          btnConfirm.className = "primary-btn";
+          btnConfirm.textContent = placed === 3 ? "確認花花位置" : `已放置 ${placed} / 3`;
+          btnConfirm.disabled = placed < 3;
+          btnConfirm.style.gridColumn = "1 / -1";
+          btnConfirm.addEventListener("click", () => finishSetupStep());
+          setupBannerActions.appendChild(btnConfirm);
+        }
+      }
+
+      function finishSetupStep() {
+        state.setupQueue.shift();
+        if (state.setupQueue.length === 0) {
+          state.phase = "playing";
+        }
+        renderFullBoard();
+        renderHUD();
+      }
+
+      function renderHUD(customStatus, isHighlight) {
+        const activeP = state.phase === "setup" && state.setupQueue[0] ? state.setupQueue[0].player : state.currentPlayer;
+        cardP1.classList.toggle("active", !state.gameOver && activeP === 1);
+        cardP2.classList.toggle("active", !state.gameOver && activeP === 2);
+
+        rolePillP1.textContent = getRole(state.roles[1]).name;
+        rolePillP2.textContent = getRole(state.roles[2]).name;
+        renderSubstatus(1, substatusP1);
+        renderSubstatus(2, substatusP2);
+        renderPlayerSeals(1, sealsP1);
+        renderPlayerSeals(2, sealsP2);
+
+        turnCountEl.textContent = String(state.turn);
+
+        const isFront = state.selectedSide === "front";
+        btnFront.classList.toggle("active", isFront);
+        btnFront.setAttribute("aria-checked", String(isFront));
+        btnBack.classList.toggle("active", !isFront);
+        btnBack.setAttribute("aria-checked", String(!isFront));
+
+        btnUndo.disabled = historyStack.length === 0 || isAnimating || state.phase === "setup";
+        renderSetupBanner();
+
+        if (customStatus) {
+          statusPill.textContent = customStatus;
+          statusPill.classList.toggle("highlight", Boolean(isHighlight));
+        } else if (state.phase === "setup" && state.setupQueue[0]) {
+          const t = state.setupQueue[0];
+          const pName = t.player === 1 ? "玩家一" : "玩家二";
+          statusPill.textContent = t.type === "bw_form"
+            ? `開局設定：${pName} 選擇黑白無常姿態`
+            : `開局設定：${pName} 放置花花印記`;
+          statusPill.classList.add("highlight");
+        } else if (state.gameOver) {
+          statusPill.textContent = state.winner === "draw"
+            ? "棋盤已滿，雙方平手"
+            : `玩家${state.winner === 1 ? "一" : "二"} 獲勝！`;
+          statusPill.classList.add("highlight");
+        } else {
+          const pName = state.currentPlayer === 1 ? "玩家一" : "玩家二";
+          statusPill.textContent = `輪到 ${pName} 落子（${sideLabel(state.selectedSide)}）`;
+          statusPill.classList.remove("highlight");
+        }
+      }
+
+      function renderHistory() {
+        const count = state.moveLog.length;
+        historyCountBadge.textContent = `${count} 步`;
+
+        if (count === 0) {
+          historyList.innerHTML = '<li class="history-empty">尚未落子，開始對局後將記錄每一步</li>';
+          return;
+        }
+
+        historyList.innerHTML = "";
+        state.moveLog.forEach((entry) => {
+          const li = document.createElement("li");
+          li.className = "history-item";
+
+          const top = document.createElement("div");
+          top.className = "history-item-top";
+
+          const left = document.createElement("div");
+          left.className = "history-item-left";
+          left.innerHTML = `
+            <span class="step-num">#${entry.step}</span>
+            <span class="mini-disc ${entry.side}" title="${sideLabel(entry.side)}"></span>
+            <span class="step-player">${entry.player === 1 ? "玩家一" : "玩家二"}</span>
+            <span class="step-coord">${entry.coord}</span>
+          `;
+
+          const right = document.createElement("span");
+          right.className = "step-flip";
+          right.textContent = entry.flippedCount > 0 ? `翻 ${entry.flippedCount} 子` : "無翻轉";
+
+          top.appendChild(left);
+          top.appendChild(right);
+          li.appendChild(top);
+
+          if (entry.note) {
+            const noteEl = document.createElement("div");
+            noteEl.className = "step-note";
+            noteEl.textContent = entry.note;
+            li.appendChild(noteEl);
+          }
+
+          historyList.appendChild(li);
+        });
+
+        historyList.scrollTop = historyList.scrollHeight;
+      }
+
+      // --- Flip Neighbors (Respects Black/White Impermanence) ---
+      function getFlipNeighbors(r, c, player) {
+        const isDiagonal = state.roles[player] === "bw" && state.bwForm[player] === "white";
+        const dirs = isDiagonal
+          ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+          : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        const res = [];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && state.board[nr][nc]) {
+            res.push([nr, nc]);
+          }
+        }
+        return res;
+      }
+
+      function clearFlipPreview() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            cellEls[r][c].classList.remove("will-flip");
+          }
+        }
+      }
+
+      function handleCellHover(r, c, entering) {
+        clearFlipPreview();
+        if (!entering || isAnimating || state.gameOver || state.phase !== "playing" || state.board[r][c]) return;
+        const neighbors = getFlipNeighbors(r, c, state.currentPlayer);
+        neighbors.forEach(([nr, nc]) => cellEls[nr][nc].classList.add("will-flip"));
+      }
+
+      // --- Scoring Pattern Evaluation (With All Character Rules) ---
+      function getPatternSide(cells) {
+        const first = state.board[cells[0][0]][cells[0][1]];
+        if (!first) return null;
+        for (let i = 1; i < cells.length; i++) {
+          const p = state.board[cells[i][0]][cells[i][1]];
+          if (!p || p.side !== first.side) return null;
+        }
+        return first.side;
+      }
+
+      function findScoringCandidates(player) {
+        const opponent = player === 1 ? 2 : 1;
+        const roleId = state.roles[player];
+        const oppAnubisBlock = getActiveAnubisBlock(opponent);
+        const oppFlowers = state.flowers.filter((f) => f.owner === opponent);
+        const myFlowers = state.flowers.filter((f) => f.owner === player);
+
+        const rawCandidates = [];
+
+        if (roleId === "reaper") {
+          const earnedKinds = new Set(state.seals[player].map((s) => s.kind));
+          if (!earnedKinds.has("cloth")) {
+            SQUARE_PATTERNS.forEach((cells) => {
+              const side = getPatternSide(cells);
+              if (side) rawCandidates.push({ kind: "cloth", label: "布匹印記（2×2 方形）", cells, side });
+            });
+          }
+          if (!earnedKinds.has("scythe")) {
+            SCYTHE_PATTERNS.forEach((cells) => {
+              const side = getPatternSide(cells);
+              if (side) rawCandidates.push({ kind: "scythe", label: "鐮刀印記（斜線 L）", cells, side });
+            });
+          }
+          if (!earnedKinds.has("needle")) {
+            LINE_PATTERNS.forEach((cells) => {
+              const side = getPatternSide(cells);
+              if (side) rawCandidates.push({ kind: "needle", label: "針線印記（四連直線）", cells, side });
+            });
+          }
+        } else {
+          LINE_PATTERNS.forEach((cells) => {
+            const side = getPatternSide(cells);
+            if (side) {
+              const kind = roleId === "anubis" ? "anubis" : roleId === "red" ? "flower" : "basic";
+              const label = roleId === "red" ? "花花印記（四連直線）" : roleId === "anubis" ? "阿努比斯印記" : "一般印記（四連直線）";
+              rawCandidates.push({ kind, label, cells, side });
+            }
+          });
+        }
+
+        const valid = [];
+        const blockedReasons = [];
+
+        for (const cand of rawCandidates) {
+          // 1. Blocked by opponent's Anubis active seal?
+          if (oppAnubisBlock && cand.side === oppAnubisBlock) {
+            blockedReasons.push(`被阿努比斯印記封鎖（${sideLabel(oppAnubisBlock)}）`);
+            continue;
+          }
+          // 2. Blocked by opponent's Red Riding Hood flower?
+          const hitsOppFlower = cand.cells.some(([r, c]) => oppFlowers.some((f) => f.r === r && f.c === c));
+          if (hitsOppFlower) {
+            blockedReasons.push("壓到對方的花花印記，無法得分");
+            continue;
+          }
+          // 3. Red Riding Hood can score on any valid line and then pick one of her board flowers to remove
+          if (roleId === "red") {
+            cand.availableFlowers = myFlowers;
+          }
+          valid.push(cand);
+        }
+
+        return { valid, blockedReasons };
+      }
+
+      function drawPatternHighlight(cells, kind) {
+        lineOverlay.innerHTML = "";
+        if (kind === "cloth") {
+          // Draw square path around the 4 cells
+          const pts = cells.map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`).join(" ");
+          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          poly.setAttribute("points", pts);
+          poly.setAttribute("class", "win-stroke");
+          lineOverlay.appendChild(poly);
+        } else {
+          // Polyline connects points cleanly for both lines and diagonal-L
+          const pts = cells.map(([r, c]) => `${c * 100 + 50},${r * 100 + 50}`).join(" ");
+          const pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+          pl.setAttribute("points", pts);
+          pl.setAttribute("class", "win-stroke");
+          lineOverlay.appendChild(pl);
+        }
+      }
+
+      // --- Choice Modal Helper ---
+      function openChoiceModal(title, desc, options) {
+        choiceTitle.textContent = title;
+        choiceDesc.textContent = desc;
+        choiceList.innerHTML = "";
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `
+            <div class="choice-btn-main">
+              ${opt.iconHtml || ""}
+              <div>
+                <div class="choice-btn-title">${opt.title}</div>
+                ${opt.sub ? `<div class="choice-btn-sub">${opt.sub}</div>` : ""}
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          `;
+          btn.addEventListener("click", () => {
+            modalChoice.classList.remove("open");
+            opt.onSelect();
+          });
+          choiceList.appendChild(btn);
+        });
+        modalChoice.classList.add("open");
+      }
+
+      // --- Cell Click Handler ---
+      function handleCellClick(r, c) {
+        if (isAnimating || state.gameOver) return;
+
+        // Setup phase: Red Riding Hood flower placement
+        if (state.phase === "setup") {
+          const task = state.setupQueue[0];
+          if (!task || task.type !== "red_flowers") return;
+          ensureAudio();
+          const existingIdx = state.flowers.findIndex((f) => f.r === r && f.c === c);
+          if (existingIdx !== -1) {
+            if (state.flowers[existingIdx].owner === task.player) {
+              state.flowers.splice(existingIdx, 1);
+              playPlaceSound();
+              renderCellFlowers(cellEls[r][c], r, c);
+              renderHUD();
+            }
+            return;
+          }
+          const myCount = state.flowers.filter((f) => f.owner === task.player).length;
+          if (myCount < 3) {
+            state.flowers.push({ r, c, owner: task.player });
+            playPlaceSound();
+            renderCellFlowers(cellEls[r][c], r, c);
+            renderHUD();
+          }
+          return;
+        }
+
+        // Playing phase
+        if (state.board[r][c] !== null) return;
+
+        ensureAudio();
+        clearFlipPreview();
+        historyStack.push(cloneState(state));
+        isAnimating = true;
+        btnUndo.disabled = true;
+
+        const p = state.currentPlayer;
+        const chosenSide = state.selectedSide;
+        const coord = coordStr(r, c);
+        const newPiece = { side: chosenSide, rotY: chosenSide === "front" ? 0 : 180 };
+        state.board[r][c] = newPiece;
+
+        const targetCell = cellEls[r][c];
+        targetCell.classList.remove("empty");
+        targetCell.classList.add("occupied");
+        const oldGhost = targetCell.querySelector(".ghost-piece");
+        if (oldGhost) oldGhost.remove();
+        targetCell.appendChild(createPieceElement(newPiece, true));
+        playPlaceSound();
+
+        const neighbors = getFlipNeighbors(r, c, p);
+        schedule(() => {
+          if (neighbors.length > 0) {
+            playFlipSound(neighbors.length);
+            neighbors.forEach(([nr, nc]) => {
+              const piece = state.board[nr][nc];
+              piece.side = piece.side === "front" ? "back" : "front";
+              piece.rotY += 180;
+
+              const wrap = cellEls[nr][nc].querySelector(".piece-wrap");
+              const inner = cellEls[nr][nc].querySelector(".piece-inner");
+              if (wrap) {
+                wrap.classList.remove("placing", "lifting");
+                void wrap.offsetWidth;
+                wrap.classList.add("lifting");
+              }
+              if (inner) {
+                inner.style.transform = `rotateY(${piece.rotY}deg)`;
+              }
+            });
+          }
+
+          const checkDelay = neighbors.length > 0 ? 480 : 160;
+          schedule(() => {
+            evaluateMove({
+              step: state.moveLog.length + 1,
+              player: p,
+              side: chosenSide,
+              coord,
+              flippedCount: neighbors.length,
+              note: "",
+            });
+          }, checkDelay);
+        }, 190);
+      }
+
+      function evaluateMove(moveMeta) {
+        const p = moveMeta.player;
+        const pName = p === 1 ? "玩家一" : "玩家二";
+        const { valid, blockedReasons } = findScoringCandidates(p);
+
+        if (valid.length === 0) {
+          if (blockedReasons.length > 0) {
+            playBlockedSound();
+            moveMeta.note = blockedReasons[0];
+            renderHUD(`${pName}：${blockedReasons[0]}`, true);
+          }
+          state.moveLog.push(moveMeta);
+          renderHistory();
+          schedule(() => finishTurnOrEnd(moveMeta), blockedReasons.length > 0 ? 700 : 80);
+          return;
+        }
+
+        if (valid.length === 1) {
+          resolveChosenCandidate(valid[0], moveMeta);
+        } else {
+          // Multiple scoring patterns available -> Player chooses 1 (max 1 seal per turn)
+          const options = valid.map((cand) => {
+            const coords = cand.cells.map(([r, c]) => coordStr(r, c)).join("・");
+            return {
+              title: cand.label,
+              sub: `位置：${coords}（${sideLabel(cand.side)}）`,
+              onSelect: () => resolveChosenCandidate(cand, moveMeta),
+            };
+          });
+          openChoiceModal(
+            `${pName} 同時達成多種得分條件`,
+            "依規則每回合至多蒐集 1 枚印記，請擇一收走該組 4 顆棋子：",
+            options
+          );
+        }
+      }
+
+      function resolveChosenCandidate(cand, moveMeta) {
+        const p = moveMeta.player;
+        const roleId = state.roles[p];
+
+        // Red Riding Hood chooses which of her remaining board flowers to remove as her scoring seal
+        if (roleId === "red" && cand.availableFlowers && cand.availableFlowers.length > 1) {
+          const options = cand.availableFlowers.map((fl) => ({
+            title: `移除 ${coordStr(fl.r, fl.c)} 的花花印記`,
+            sub: "將這枚花花從棋盤移除並收入得分槽",
+            onSelect: () => animateAndApplyScore(cand, moveMeta, fl),
+          }));
+          openChoiceModal(
+            "選擇要移除的花花印記",
+            "你已連成直線得分！請從場上選擇 1 枚你的花花印記移除，作為本次得分印記：",
+            options
+          );
+          return;
+        }
+
+        const flowerToCollect = roleId === "red" && cand.availableFlowers ? cand.availableFlowers[0] : null;
+        animateAndApplyScore(cand, moveMeta, flowerToCollect);
+      }
+
+      function animateAndApplyScore(cand, moveMeta, flowerToCollect) {
+        const p = moveMeta.player;
+        const pName = p === 1 ? "玩家一" : "玩家二";
+        const roleId = state.roles[p];
+
+        cand.cells.forEach(([r, c]) => cellEls[r][c].classList.add("scoring-cell"));
+        drawPatternHighlight(cand.cells, cand.kind);
+        playScoreSound();
+        renderHUD(`${pName} 達成 ${cand.label}！`, true);
+
+        schedule(() => {
+          cand.cells.forEach(([r, c]) => {
+            const wrap = cellEls[r][c].querySelector(".piece-wrap");
+            if (wrap) wrap.classList.add("clearing");
+          });
+
+          schedule(() => {
+            // Remove scored pieces
+            cand.cells.forEach(([r, c]) => {
+              state.board[r][c] = null;
+              const cellEl = cellEls[r][c];
+              cellEl.classList.remove("scoring-cell", "occupied");
+              cellEl.classList.add("empty");
+              const oldWrap = cellEl.querySelector(".piece-wrap");
+              if (oldWrap) oldWrap.remove();
+              const ghost = document.createElement("div");
+              ghost.className = `ghost-piece ${state.selectedSide}`;
+              cellEl.appendChild(ghost);
+            });
+            lineOverlay.innerHTML = "";
+
+            // Remove collected flower for Red Riding Hood
+            if (flowerToCollect) {
+              const idx = state.flowers.findIndex(
+                (f) => f.r === flowerToCollect.r && f.c === flowerToCollect.c && f.owner === p
+              );
+              if (idx !== -1) state.flowers.splice(idx, 1);
+              renderCellFlowers(cellEls[flowerToCollect.r][flowerToCollect.c], flowerToCollect.r, flowerToCollect.c);
+            }
+
+            // Record seal (Anubis automatically locks the exact side used to score)
+            state.seals[p].push({ kind: cand.kind, blockSide: roleId === "anubis" ? cand.side : undefined });
+            if (flowerToCollect) {
+              moveMeta.note = `獲得花花印記（移除 ${coordStr(flowerToCollect.r, flowerToCollect.c)}）`;
+            } else if (roleId === "anubis") {
+              moveMeta.note = `獲得阿努比斯印記（封鎖${sideLabel(cand.side)}）`;
+            } else {
+              moveMeta.note = `獲得 ${cand.label}`;
+            }
+            state.moveLog.push(moveMeta);
+            renderHistory();
+            finishTurnOrEnd(moveMeta);
+          }, 360);
+        }, 620);
+      }
+
+      function isBoardFull() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!state.board[r][c]) return false;
+          }
+        }
+        return true;
+      }
+
+      function finishTurnOrEnd(moveMeta) {
+        const p = state.currentPlayer;
+        if (state.seals[p].length >= WIN_SEALS) {
+          finishGame(p, `歷經 ${state.turn} 回合，率先集齊 ${WIN_SEALS} 枚印記獲勝！`);
+          return;
+        }
+
+        if (isBoardFull()) {
+          const s1 = state.seals[1].length;
+          const s2 = state.seals[2].length;
+          if (s1 > s2) finishGame(1, `棋盤已滿，玩家一以 ${s1}：${s2} 枚印記領先獲勝。`);
+          else if (s2 > s1) finishGame(2, `棋盤已滿，玩家二以 ${s2}：${s1} 枚印記領先獲勝。`);
+          else finishGame("draw", `棋盤已滿且雙方同為 ${s1} 枚印記，本局平手。`);
+          return;
+        }
+
+        // Black/White Impermanence: at end of own turn, may switch form for next turn
+        if (state.roles[p] === "bw") {
+          const pName = p === 1 ? "玩家一" : "玩家二";
+          const isBlack = state.bwForm[p] === "black";
+          const currText = isBlack ? "黑無常（翻上下左右）" : "白無常（翻四個斜角）";
+          const nextText = isBlack ? "白無常（翻四個斜角）" : "黑無常（翻上下左右）";
+          openChoiceModal(
+            `${pName} 回合結束：是否切換無常？`,
+            `目前為「${currText}」，可決定是否旋轉角色卡以改變你下一回合的翻棋規則：`,
+            [
+              {
+                title: `維持 ${currText}`,
+                sub: "下一回合保持相同翻棋方向",
+                onSelect: () => advanceTurn(),
+              },
+              {
+                title: `切換為 ${nextText}`,
+                sub: "下一回合改為新的翻棋方向",
+                onSelect: () => {
+                  state.bwForm[p] = isBlack ? "white" : "black";
+                  if (moveMeta) {
+                    const last = state.moveLog[state.moveLog.length - 1];
+                    if (last) {
+                      const tag = `回合結束切換為${isBlack ? "白無常" : "黑無常"}`;
+                      last.note = last.note ? `${last.note} · ${tag}` : tag;
+                      renderHistory();
+                    }
+                  }
+                  advanceTurn();
+                },
+              },
+            ]
+          );
+          return;
+        }
+
+        advanceTurn();
+      }
+
+      function advanceTurn() {
+        state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
+        state.turn += 1;
+        isAnimating = false;
+        renderHUD();
+      }
+
+      function finishGame(winner, subtitle) {
+        state.gameOver = true;
+        state.winner = winner;
+        isAnimating = false;
+        renderHUD();
+        playWinSound();
+
+        victoryTitle.textContent = winner === "draw" ? "雙方平手" : `玩家${winner === 1 ? "一" : "二"} 獲勝！`;
+        victorySub.textContent = subtitle;
+        vLabelP1.textContent = `玩家一（${getRole(state.roles[1]).name}）`;
+        vLabelP2.textContent = `玩家二（${getRole(state.roles[2]).name}）`;
+        vScoreP1.textContent = `${state.seals[1].length} 枚印記`;
+        vScoreP2.textContent = `${state.seals[2].length} 枚印記`;
+        vBoxP1.classList.toggle("winner", winner === 1);
+        vBoxP2.classList.toggle("winner", winner === 2);
+
+        schedule(() => modalVictory.classList.add("open"), 240);
+      }
+
+      // --- Controls ---
+      function setSelectedSide(side) {
+        if (!state || isAnimating || state.gameOver || state.phase !== "playing") return;
+        state.selectedSide = side;
+        updateGhostSides();
+        renderHUD();
+      }
+
+      function undoMove() {
+        if (!state || isAnimating || historyStack.length === 0) return;
+        clearAllTimers();
+        state = historyStack.pop();
+        modalChoice.classList.remove("open");
+        modalVictory.classList.remove("open");
+        renderFullBoard();
+        renderHistory();
+        renderHUD();
+      }
+
+      function toggleHistoryPanel() {
+        if (window.innerWidth >= 840) return;
+        const isOpen = historyPanel.classList.toggle("open");
+        btnToggleHistory.setAttribute("aria-expanded", String(isOpen));
+      }
+
+      // --- Event Bindings ---
+      document.getElementById("home-btn-theme").addEventListener("click", toggleTheme);
+      document.getElementById("btn-theme").addEventListener("click", toggleTheme);
+      document.getElementById("home-btn-sound").addEventListener("click", toggleSound);
+      document.getElementById("btn-sound").addEventListener("click", toggleSound);
+
+      btnModeBasic.addEventListener("click", () => {
+        ensureAudio();
+        startMatch("basic", { 1: "basic", 2: "basic" });
+      });
+      btnModeFree.addEventListener("click", () => {
+        ensureAudio();
+        openSelectScreen("free");
+      });
+      btnModeRandom.addEventListener("click", () => {
+        ensureAudio();
+        openSelectScreen("random");
+      });
+
+      btnSelectBack.addEventListener("click", () => showScreen("home"));
+      slotP1.addEventListener("click", () => {
+        if (currentMode !== "free") return;
+        activeSelectSlot = 1;
+        renderSelectUI();
+      });
+      slotP2.addEventListener("click", () => {
+        if (currentMode !== "free") return;
+        activeSelectSlot = 2;
+        renderSelectUI();
+      });
+      btnReroll.addEventListener("click", rollRandomRoles);
+      btnStartMatch.addEventListener("click", () => startMatch(currentMode, selectRoles));
+
+      btnHome.addEventListener("click", () => {
+        clearAllTimers();
+        isAnimating = false;
+        modalChoice.classList.remove("open");
+        modalVictory.classList.remove("open");
+        showScreen("home");
+      });
+      btnVictoryHome.addEventListener("click", () => {
+        modalVictory.classList.remove("open");
+        showScreen("home");
+      });
+      btnRestart.addEventListener("click", () => startMatch(state.mode, state.roles));
+      btnPlayAgain.addEventListener("click", () => startMatch(state.mode, state.roles));
+
+      btnFront.addEventListener("click", () => setSelectedSide("front"));
+      btnBack.addEventListener("click", () => setSelectedSide("back"));
+      btnUndo.addEventListener("click", undoMove);
+      btnToggleHistory.addEventListener("click", toggleHistoryPanel);
+
+      [homeBtnRules, selectBtnRules, btnRules].forEach((b) =>
+        b.addEventListener("click", () => modalRules.classList.add("open"))
+      );
+      btnCloseRules.addEventListener("click", () => modalRules.classList.remove("open"));
+      btnConfirmRules.addEventListener("click", () => modalRules.classList.remove("open"));
+      modalRules.addEventListener("click", (e) => {
+        if (e.target === modalRules) modalRules.classList.remove("open");
+      });
+      modalVictory.addEventListener("click", (e) => {
+        if (e.target === modalVictory) modalVictory.classList.remove("open");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          modalRules.classList.remove("open");
+          modalVictory.classList.remove("open");
+          return;
+        }
+        if (!screenGame.classList.contains("active")) return;
+        if (modalRules.classList.contains("open") || modalVictory.classList.contains("open") || modalChoice.classList.contains("open")) return;
+        if (e.code === "Space" || e.key === "f" || e.key === "F") {
+          e.preventDefault();
+          setSelectedSide(state.selectedSide === "front" ? "back" : "front");
+        } else if (e.key === "1") {
+          setSelectedSide("front");
+        } else if (e.key === "2") {
+          setSelectedSide("back");
+        }
+      });
+
+      // Init
+      initTheme();
+      buildBoardDOM();
+      showScreen("home");
+    })();
+  </script>
+</body>
+</html>
